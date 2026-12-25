@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badminton — Matchmaking</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #122019;
+      --muted: #5c6e64;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --border: #e2e8e4;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #dfe7e2;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+      color: var(--ink);
+    }
+    .phone {
+      width: 100%;
+      max-width: 410px;
+      height: 780px;
+      background: var(--bg);
+      border-radius: 30px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 6px solid #1e2923;
+    }
+    header {
+      background: var(--card);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--green); }
+    .host-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      font-weight: 600;
+    }
+    main {
+      padding: 14px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .court { font-weight: 700; font-size: 0.96rem; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.open { background: var(--green-soft); color: var(--green); }
+    .badge.urgent { background: var(--amber-soft); color: var(--amber); }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+    .tag { background: var(--bg); padding: 3px 8px; border-radius: 8px; }
+    .note { font-size: 0.82rem; color: #334139; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+    .spots { font-size: 0.8rem; font-weight: 700; }
+    .actions { display: flex; gap: 6px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-joined { background: var(--green); color: #fff; }
+    .roster { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .player-pill {
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .msg {
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+    .msg strong { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .chat-form { display: flex; gap: 6px; margin-top: 8px; }
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+    nav {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-btn.active { color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>
+      <div class="brand">Bad<span>minton</span></div>
+      <button class="host-btn" onclick="hostSession()">+ Host Game</button>
+    </header>
+
+    <div class="filters" id="filterBar">
+      <button class="chip active" onclick="setFilter('ALL', this)">All Games</button>
+      <button class="chip" onclick="setFilter('DOUBLES', this)">Doubles</button>
+      <button class="chip" onclick="setFilter('MIXED', this)">Mixed</button>
+      <button class="chip" onclick="setFilter('SINGLES', this)">Singles</button>
+    </div>
+
+    <main id="feed"></main>
+
+    <nav>
+      <button class="nav-btn active" data-tab="courts" onclick="switchTab('courts', this)">Courts</button>
+      <button class="nav-btn" data-tab="mygames" onclick="switchTab('mygames', this)">My Games</button>
+      <button class="nav-btn" data-tab="lobby" onclick="switchTab('lobby', this)">Lobby</button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">Profile</button>
+    </nav>
+  </div>
+
+  <script>
+    const sessions = [
+      {
+        id: 1,
+        court: "Bay Badminton Club · Ct 4",
+        time: "Tonight · 7:00–9:00 PM",
+        format: "DOUBLES",
+        skill: "Lv. 3–4",
+        shuttle: "Feather",
+        host: "Maya Lin (4.9★)",
+        filled: 3,
+        total: 4,
+        note: "Fast doubles, splitting court fee.",
+        joined: false,
+        players: ["Maya Lin", "Kenji Sato", "Priya Nair"],
+        messages: [
+          { sender: "Maya Lin", text: "Court 4 is booked from 7 PM. Bringing a tube of feather shuttles!" },
+          { sender: "Kenji Sato", text: "Awesome, I'll be there around 6:45 to warm up." }
+        ]
+      },
+      {
+        id: 2,
+        court: "Westside Rec · Gym B",
+        time: "Tomorrow · 6:30–8:00 PM",
+        format: "MIXED",
+        skill: "Lv. 2–3",
+        shuttle: "Nylon",
+        host: "Devon Park (4.8★)",
+        filled: 2,
+        total: 4,
+        note: "Friendly rotation games & rallies.",
+        joined: false,
+        players: ["Devon Park", "Hannah Cho"],
+        messages: [
+          { sender: "Devon Park", text: "Casual mixed rotation—happy to swap partners every game." }
+        ]
+      },
+      {
+        id: 3,
+        court: "Sunnyvale Sports Plex · Ct 2",
+        time: "Tomorrow · 8:00–9:30 AM",
+        format: "SINGLES",
+        skill: "Lv. 4",
+        shuttle: "Feather",
+        host: "Tariq Hassan (5.0★)",
+        filled: 1,
+        total: 2,
+        note: "Steady singles + footwork drills.",
+        joined: true,
+        players: ["Tariq Hassan", "You"],
+        messages: [
+          { sender: "Tariq Hassan", text: "See you at 8 AM on Court 2! Split court fee is $14 each." }
+        ]
+      }
+    ];
+
+    let activeFilter = "ALL";
+    let activeTab = "courts";
+    let activeLobbyId = 3;
+
+    function setFilter(filter, el) {
+      activeFilter = filter;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      render();
+    }
+
+    function switchTab(tab, el) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (el) {
+        el.classList.add("active");
+      } else {
+        document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add("active");
+      }
+      render();
+    }
+
+    function openLobby(id) {
+      activeLobbyId = id;
+      switchTab("lobby");
+    }
+
+    function toggleJoin(id) {
+      const s = sessions.find(x => x.id === id);
+      if (!s) return;
+      if (!s.joined && s.filled < s.total) {
+        s.joined = true;
+        s.filled += 1;
+        s.players.push("You");
+        activeLobbyId = s.id;
+      } else if (s.joined) {
+        s.joined = false;
+        s.filled = Math.max(1, s.filled - 1);
+        s.players = s.players.filter(p => p !== "You");
+      }
+      render();
+    }
+
+    function sendMessage(e, id) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const s = sessions.find(x => x.id === id);
+      if (!s) return;
+      s.messages.push({ sender: "You", text });
+      input.value = "";
+      render();
+    }
+
+    function hostSession() {
+      const newSession = {
+        id: Date.now(),
+        court: "Campbell Community Gym · Ct 1",
+        time: "Tonight · 8:30–10:00 PM",
+        format: "DOUBLES",
+        skill: "Lv. 3",
+        shuttle: "Feather",
+        host: "You (5.0★)",
+        filled: 1,
+        total: 4,
+        note: "Need 3 more players for evening doubles.",
+        joined: true,
+        players: ["You"],
+        messages: [{ sender: "You", text: "Just posted this game—drop a note if you're in!" }]
+      };
+      sessions.unshift(newSession);
+      activeLobbyId = newSession.id;
+      switchTab("courts");
+    }
+
+    function render() {
+      const feed = document.getElementById("feed");
+
+      if (activeTab === "lobby") {
+        const s = sessions.find(x => x.id === activeLobbyId) || sessions[0];
+        feed.innerHTML = `
+          <div class="card">
+            <div class="row-top">
+              <div>
+                <div class="court">${s.court}</div>
+                <div class="meta">${s.time} · ${s.format} · ${s.skill}</div>
+              </div>
+              <span class="badge open">${s.filled}/${s.total} IN</span>
+            </div>
+            <div class="meta">Confirmed Roster:</div>
+            <div class="roster">
+              ${s.players.map(p => `<span class="player-pill">${p}</span>`).join("")}
+            </div>
+          </div>
+          <div class="card">
+            <div class="court">Match Lobby Chat</div>
+            <div class="chat-box">
+              ${s.messages.map(m => `<div class="msg"><strong>${m.sender}</strong>${m.text}</div>`).join("")}
+            </div>
+            <form class="chat-form" onsubmit="sendMessage(event, ${s.id})">
+              <input id="chatInput" class="chat-input" placeholder="Message court & shuttle details..." />
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>`;
+        return;
+      }
+
+      if (activeTab === "profile") {
+        feed.innerHTML = `
+          <div class="card">
+            <div class="court">Alex Rivera · Lv. 3</div>
+            <div class="meta">Reliability Score: 5.0 ★ · 18 matches played</div>
+            <div class="tags">
+              <span class="tag">Doubles & Mixed</span>
+              <span class="tag">Feather Preferred</span>
+              <span class="tag">Home: Campbell / San Jose</span>
+            </div>
+            <div class="note">"Consistent clears and net play, always on time with fresh shuttles."</div>
+          </div>`;
+        return;
+      }
+
+      const list = sessions.filter(s => {
+        if (activeTab === "mygames" && !s.joined) return false;
+        if (activeFilter !== "ALL" && s.format !== activeFilter) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        feed.innerHTML = `<div class="card"><div class="meta">No sessions match this filter yet.</div></div>`;
+        return;
+      }
+
+      feed.innerHTML = list.map(s => {
+        const left = s.total - s.filled;
+        const badgeClass = left === 1 ? "urgent" : "open";
+        const badgeText = left === 0 ? "FULL" : left === 1 ? "1 SPOT LEFT" : "OPEN";
+        return `
+          <div class="card">
+            <div class="row-top">
+              <div>
+                <div class="court">${s.court}</div>
+                <div class="meta">${s.time} · Host: ${s.host}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="tags">
+              <span class="tag">${s.format}</span>
+              <span class="tag">${s.skill}</span>
+              <span class="tag">${s.shuttle}</span>
+            </div>
+            <div class="note">"${s.note}"</div>
+            <div class="card-footer">
+              <span class="spots">${s.filled} / ${s.total} spots</span>
+              <div class="actions">
+                <button class="btn btn-secondary" onclick="openLobby(${s.id})">Lobby</button>
+                <button class="btn ${s.joined ? "btn-joined" : "btn-primary"}" onclick="toggleJoin(${s.id})">
+                  ${s.joined ? "Joined ✓" : "Join"}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
